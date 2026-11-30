@@ -3,6 +3,7 @@ import { Fraunces, Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "../src/components/navigation/Navbar";
 import Footer from "../src/components/navigation/Footer";
+import { QueryProvider } from "@/src/providers/query-provider";
 
 const fraunces = Fraunces({
   variable: "--font-serif",
@@ -26,12 +27,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${fraunces.variable} ${outfit.variable} antialiased`}
-      >
-        <Navbar/>
-        {children}
-        <Footer/>
+      <body className={`${fraunces.variable} ${outfit.variable} antialiased`}>
+        <QueryProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </QueryProvider>
       </body>
     </html>
   );

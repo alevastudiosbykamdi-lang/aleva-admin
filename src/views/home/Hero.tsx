@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Container from "../../components/shared/Container";
+import { useCarousel } from "@/src/api/features/home";
 
 const slides = [
   {
@@ -33,6 +34,12 @@ const slides = [
 ];
 
 const Hero = () => {
+  const {
+    data: carousel,
+    isLoading: carouselLoading,
+    isError: carouselError,
+  } = useCarousel();
+  console.log(carousel, "carousel")
   const [active, setActive] = useState(0);
 
   useEffect(() => {
