@@ -1,25 +1,31 @@
+
 "use client";
 
-import { services } from "@/data/services";
+import { formatDuration, formatPrice } from "@/lib/utils";
+import { useStudioServices } from "@/src/api/features/services";
 import Container from "@/src/components/shared/Container";
 import Link from "next/link";
+
 const ServicesPage = () => {
+  const { data: services = [] } = useStudioServices();
+
+
   return (
-    <Container className="bg-[#F7F0E8]">
+    <Container className="bg-[#F7F0E8] min-h-screen">
       {/* Page Header */}
-      <div className="mx-auto pt-40 ">
+      <div className="mx-auto pt-40">
         <p className="mb-4 font-['Outfit'] text-xs font-medium uppercase tracking-[0.22em] text-[#7B6B52]">
           Services
         </p>
 
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <h1 className=" text-5xl font-light italic leading-none text-[#2C2825] md:text-7xl lg:text-8xl">
+          <h1 className="text-7xl! font-normal  font-serif leading-22 text-[#2C2825] md:text-7xl lg:text-8xl">
             Experiences
             <br />
             crafted for you
           </h1>
 
-          <p className="max-w-md font-['Outfit'] text-base font-light leading-relaxed text-[#4A4540]">
+          <p className="max-w-md font-['Outfit'] text-sm font-light leading-relaxed text-[#4A4540]">
             Every session is thoughtfully tailored to tell your unique story —
             beautifully, authentically, and always with care.
           </p>
@@ -27,37 +33,33 @@ const ServicesPage = () => {
       </div>
 
       {/* Services Grid */}
-      <div className="mx-auto py-10 ">
+      <div className="mx-auto py-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
           {services.map((svc) => (
             <div key={svc.slug} className="group flex flex-col">
               {/* Image */}
-              <div className="img-hover-zoom  rounded-t-xl aspect-[4/5] overflow-hidden bg-[#DDD4C5]">
+              <div className="img-hover-zoom aspect-[4/5] overflow-hidden rounded-t-xl bg-[#DDD4C5]">
                 <img
-                  src={svc.image}
+                  src={svc.coverImageUrl ?? ""}
                   alt={svc.name}
-                  className="h-full rounded-t-xl w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full rounded-t-xl object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
 
               {/* Info */}
-              <div className="flex flex-1 p-5 bg-[#E9DED1] flex-col">
+              <div className="flex flex-1 flex-col bg-[#E9DED1] p-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h2 className=" text-2xl font-light italic text-[#2C2825]">
+                  <h2 className="text-xl  font-medium capitalize text-[#2C2825]">
                     {svc.name}
                   </h2>
 
                   <p className="shrink-0 text-right font-['Outfit'] text-sm font-medium text-[#7B6B52]">
-                    {svc.priceLabel}
+                    {formatPrice(svc.startingPrice)}
                   </p>
                 </div>
 
-                {/* <p className="mb-4 font-['Outfit'] text-sm italic text-[#9E9180]">
-                  {svc.tagline}
-                </p> */}
-
                 <p className="mb-6 flex-1 font-['Outfit'] text-sm font-light leading-relaxed text-[#4A4540]">
-                  {svc.description}
+                  {svc.description?.slice(0,225)}...
                 </p>
 
                 {/* Session Details */}
@@ -67,7 +69,7 @@ const ServicesPage = () => {
                       Duration
                     </p>
                     <p className="font-['Outfit'] text-sm font-medium text-[#2C2825]">
-                      {svc.duration}
+                      {formatDuration(svc.durationMinutes)}
                     </p>
                   </div>
 
@@ -76,7 +78,7 @@ const ServicesPage = () => {
                       Edited Photos
                     </p>
                     <p className="font-['Outfit'] text-sm font-medium text-[#2C2825]">
-                      {svc.editedPhotos}
+                      {svc.estimatedPhotoCount ?? "Not specified"}
                     </p>
                   </div>
                 </div>

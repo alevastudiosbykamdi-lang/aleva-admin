@@ -1,7 +1,8 @@
 
+"use client"
 import { useQuery } from "@tanstack/react-query";
 import { publicApiGet } from "../requests/public";
-import { Carousel, CustomizationCategory } from "@/types/Index";
+import { Carousel, CustomizationCategory } from "@/src/types/Index";
 
 export const getCustomizations = () =>
   publicApiGet<CustomizationCategory[]>("/api/customizations");

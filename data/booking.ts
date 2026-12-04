@@ -56,6 +56,8 @@ export const inspirationPhotos = [
     people: string;
     requests: string;
     notes: string;
+    email:string;
+    phoneNumber:string;
   };
   
   export const initialBookingDetails: BookingDetails = {
@@ -63,6 +65,8 @@ export const inspirationPhotos = [
     people: "",
     requests: "",
     notes: "",
+    email:"",
+    phoneNumber:""
   };
   
   export const buildDays = (year: number, month: number) => {

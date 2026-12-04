@@ -1,4 +1,4 @@
-import { Product } from "@/types/Index";
+import { Product } from "@/src/types/Index";
 
 const STORAGE_KEY = "favorites";
 

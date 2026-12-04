@@ -1,10 +1,9 @@
 // api/features/cart.ts
 
-import { apiGet, apiPost, apiPatch, apiDelete } from "@/api/requests/auth";
-import { publicApiPost } from "@/api/requests/public";
-import { Favorite, Product } from "@/types/Index";
 import { useQuery } from "@tanstack/react-query";
-
+import { publicApiPost } from "../requests/public";
+import { apiDelete, apiGet, apiPatch, apiPost } from "../requests/auth";
+import { Favorite } from "@/src/types/Index";
 
 // ======================================================
 // TYPES

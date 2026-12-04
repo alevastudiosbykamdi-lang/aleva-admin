@@ -1,8 +1,12 @@
 import { Service } from "@/data/services";
+import { formatPrice } from "@/lib/utils";
+import { StudioService } from "@/src/api/features/services";
 import Image from "next/image";
 import Link from "next/link";
+
+
 type ServiceStepProps = {
-  service: Service;
+  service: StudioService;
   onContinue: () => void;
 };
 
@@ -16,12 +20,13 @@ const ServiceStep = ({ service, onContinue }: ServiceStepProps) => {
       <div className="mb-8 bg-[#EDE3D6] p-6 md:p-8">
         <div className="flex items-start gap-6">
           <div className="relative h-[120px] w-[100px] shrink-0 overflow-hidden bg-[#DDD4C5]">
-            <img
-              src={service.image}
+            <Image
+              src={service.coverImageUrl ?? ""}
               alt={service.name}
+              width={120}
+              height={100}
             //   fill
-              sizes="100px"
-              className="object-cover"
+              className="object-cover w-full h-full"
             />
           </div>
 
@@ -40,7 +45,7 @@ const ServiceStep = ({ service, onContinue }: ServiceStepProps) => {
                   Price
                 </p>
                 <p className="font-['Outfit'] text-sm font-semibold text-[#2C2825]">
-                  {service.priceLabel}
+                  {formatPrice(service.startingPrice)}
                 </p>
               </div>
 
@@ -49,7 +54,7 @@ const ServiceStep = ({ service, onContinue }: ServiceStepProps) => {
                   Duration
                 </p>
                 <p className="font-['Outfit'] text-sm font-semibold text-[#2C2825]">
-                  {service.duration}
+                  {service.durationMinutes}
                 </p>
               </div>
 
@@ -58,7 +63,7 @@ const ServiceStep = ({ service, onContinue }: ServiceStepProps) => {
                   Photos
                 </p>
                 <p className="font-['Outfit'] text-sm font-semibold text-[#2C2825]">
-                  {service.editedPhotos}
+                  {service.estimatedPhotoCount}
                 </p>
               </div>
             </div>

@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import Container from "../shared/Container";
+import UserPop from "../shared/UserPop";
+import { useAuth } from "@/src/providers/query-provider";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isAuthenticated: authenticated } = useAuth();
 
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -29,8 +32,11 @@ const Navbar = () => {
   const links = [
     { to: "/portfolio", label: "Portfolio" },
     { to: "/services", label: "Services" },
-    { to: "/booking", label: "Book" },
+    // { to: "/services", label: "Bookings" },
     { to: "/about", label: "About" },
+    { to: "/blogs", label: "Blog" },
+    { to: "/contact", label: "Contact Us" },
+
   ];
 
   return (
@@ -60,14 +66,22 @@ const Navbar = () => {
                 key={l.to}
                 href={l.to}
                 className={`font-sans text-xs font-medium uppercase tracking-[0.14em] transition-opacity hover:opacity-50 ${
-                  transparent
-                    ? "text-white/85"
-                    : "text-[#2C2825]"
+                  transparent ? "text-white/85" : "text-[#2C2825]"
                 }`}
               >
                 {l.label}
               </Link>
             ))}
+            <UserPop scrolled={scrolled} />
+            {authenticated && (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-3 rounded-full bg-[#B89562] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-md shadow-[#B89562]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#A17C4D] hover:shadow-lg hover:shadow-[#B89562]/30"
+              >
+                Dashboard
+                <span className="text-base leading-none">↗</span>
+              </Link>
+            )}{" "}
           </div>
 
           {/* Mobile Menu Button */}
@@ -80,11 +94,7 @@ const Navbar = () => {
             <span
               className={`block h-px transition-all duration-300 origin-center ${
                 transparent ? "bg-white" : "bg-[#2C2825]"
-              } ${
-                menuOpen
-                  ? "rotate-45 translate-y-[6px]"
-                  : ""
-              }`}
+              } ${menuOpen ? "rotate-45 translate-y-[6px]" : ""}`}
             />
 
             <span
@@ -96,11 +106,7 @@ const Navbar = () => {
             <span
               className={`block h-px transition-all duration-300 origin-center ${
                 transparent ? "bg-white" : "bg-[#2C2825]"
-              } ${
-                menuOpen
-                  ? "-rotate-45 -translate-y-[6px]"
-                  : ""
-              }`}
+              } ${menuOpen ? "-rotate-45 -translate-y-[6px]" : ""}`}
             />
           </button>
         </Container>
@@ -122,6 +128,6 @@ const Navbar = () => {
       )}
     </>
   );
-}
+};
 
-export default Navbar
+export default Navbar;

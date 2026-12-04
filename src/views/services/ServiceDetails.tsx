@@ -1,248 +1,388 @@
 "use client";
 
-import { services } from "@/data/services";
+import {
+  useStudioService,
+  useStudioServices,
+  StudioService,
+} from "@/src/api/features/services";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 
+interface ServiceDetailProps {
+  slug: string;
+}
 
+const ServiceDetail = ({ slug }: ServiceDetailProps) => {
+  const { data: service, isLoading, isError } = useStudioService(slug);
+  console.log(service);
 
+  const { data: servicesResponse } = useStudioServices();
 
-const ServiceDetail = () => {
-  const { slug } = useParams<{ slug: string }>();
-
-  const service = services.find((s) => s.slug === slug) ?? services[3];
+  const services =
+    (servicesResponse as { data?: StudioService[] } | undefined)?.data ?? [];
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const includes = Array.isArray(service?.metadata?.includes)
+    ? (service.metadata.includes as string[])
+    : [];
+
+  const faqs = [
+    {
+      q: "How far in advance should I book?",
+      a: "We recommend booking at least 2–3 weeks in advance to secure your preferred date. However, feel free to reach out for last-minute availability.",
+    },
+    {
+      q: "What should I wear to my session?",
+      a: "Once your booking is confirmed, we'll guide you through outfit choices and styling to ensure you feel comfortable and confident.",
+    },
+    {
+      q: "When will I receive my edited photos?",
+      a: "Your edited photographs will typically be delivered within 2–3 weeks after your session.",
+    },
+    {
+      q: "Can I request additional edited photos?",
+      a: "Absolutely! Additional edited images can be requested after your session for an additional fee.",
+    },
+  ];
+
+  const formatDuration = (minutes: number | null) => {
+    if (!minutes) return "Not specified";
+
+    if (minutes < 60) return `${minutes} minutes`;
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return remainingMinutes
+      ? `${hours} hr ${remainingMinutes} min`
+      : `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  };
+
+  const formatPrice = (price: number | null) => {
+    if (price === null || price === undefined) return "Contact us";
+
+    return `₦${price.toLocaleString("en-NG")}`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-[#F7F0E8]">
+        <p className="font-sans text-sm text-[#8A8178]">Loading service...</p>
+      </div>
+    );
+  }
+
+  if (isError || !service) {
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F7F0E8] px-6 text-center">
+        <h2 className="font-serif text-3xl text-[#29231F]">
+          Service not found
+        </h2>
+
+        <p className="mt-3 max-w-md font-sans text-sm text-[#8A8178]">
+          We couldn't find the service you're looking for. It may have been
+          removed or is currently unavailable.
+        </p>
+
+        <Link
+          href="/services"
+          className="mt-8 inline-flex bg-[#29231F] px-8 py-3 font-sans text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#51463D]"
+        >
+          View all services
+        </Link>
+      </div>
+    );
+  }
+
+  const relatedServices = services
+    .filter((item) => item.slug !== service.slug && item.isActive)
+    .slice(0, 4);
+
   return (
-    <div className="bg-[#F7F0E8]">
-      {/* Hero Image */}
-      <div className="relative h-[70vh] min-h-[480px] overflow-hidden">
-        <img
-          src={service.heroImage}
-          alt={service.name}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+    <main className="bg-[#F7F0E8]">
+      {/* Hero */}
+      <section className="relative flex min-h-[65vh] items-end overflow-hidden bg-[#29231F]">
+        {service.coverImageUrl && (
+          <img
+            src={service.coverImageUrl}
+            alt={service.name}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
 
-        <div className="absolute inset-0 bg-gradient-to-b from-black/15 to-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
 
-        <div className="relative z-10 flex h-full flex-col justify-end px-8 pb-16 md:px-16 lg:px-24">
-          <p className="mb-3 font-['Outfit'] text-[10px] font-medium uppercase tracking-[0.28em] text-white/60">
-            Photography Service
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 pt-40 md:px-12 lg:pb-24">
+          <p className="mb-4 font-sans text-xs uppercase tracking-[0.35em] text-white/70">
+            Our Services
           </p>
 
-          <h1 className="font-['Fraunces'] text-5xl font-light italic leading-none text-white md:text-7xl lg:text-8xl">
+          <h1 className="max-w-4xl font-serif text-5xl capitalize leading-[1.1] text-white md:text-7xl">
             {service.name}
           </h1>
-        </div>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28 lg:px-16">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-3">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {/* Tagline & Description */}
-            <p className="mb-5 font-['Fraunces'] text-2xl font-light italic text-[#7B6B52] md:text-3xl">
+          {service.tagline && (
+            <p className="mt-5 max-w-xl font-sans text-base font-light text-white/80 md:text-lg">
               {service.tagline}
             </p>
+          )}
+        </div>
+      </section>
 
-            <p className="mb-16 font-['Outfit'] text-base font-light leading-loose text-[#4A4540]">
-              {service.description}
+      {/* Service Content */}
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-16 md:px-12 lg:grid-cols-[1fr_360px] lg:gap-20 lg:py-24">
+        <div>
+          {/* Description */}
+          <div className="mb-16">
+            <Link
+              href="/services"
+              className="mb-8 inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.2em] text-[black] transition"
+            >
+              <span>←</span> All services
+            </Link>
+
+            <p className="mb-4 font-sans text-xs uppercase tracking-[0.3em] text-[#A18B76]">
+              About this experience
             </p>
 
-            {/* Session Details */}
-            <div className="mb-16 grid grid-cols-3 gap-6 border-y border-[#DDD4C5] py-8">
-              <div>
-                <p className="mb-2 font-['Outfit'] text-[10px] uppercase tracking-widest text-[#9E9180]">
-                  Starting At
-                </p>
-                <p className="font-['Fraunces'] text-xl font-light italic text-[#2C2825] md:text-2xl">
-                  ${service.price.toLocaleString()}
-                </p>
-              </div>
+            <h2 className="mb-7 max-w-2xl capitalize font-serif text-3xl leading-tight text-[#29231F] md:text-4xl">
+              {service.tagline}
+            </h2>
 
-              <div>
-                <p className="mb-2 font-['Outfit'] text-[10px] uppercase tracking-widest text-[#9E9180]">
-                  Duration
-                </p>
-                <p className="font-['Fraunces'] text-xl font-light italic text-[#2C2825] md:text-2xl">
-                  {service.duration}
-                </p>
-              </div>
+            {service.description && (
+              <div
+                className="max-w-3xl whitespace-pre-line font-sans text-base font-light leading-[1.9] text-[#625950]"
+                dangerouslySetInnerHTML={{
+                  __html: service.description,
+                }}
+              />
+            )}
+          </div>
 
-              <div>
-                <p className="mb-2 font-['Outfit'] text-[10px] uppercase tracking-widest text-[#9E9180]">
-                  Edited Photos
-                </p>
-                <p className="font-['Fraunces'] text-xl font-light italic text-[#2C2825] md:text-2xl">
-                  {service.editedPhotos}
-                </p>
-              </div>
+          {/* Session Details */}
+          <div className="mb-16 grid grid-cols-1 border-y border-[#DCD1C5] py-8 sm:grid-cols-3">
+            <div className="border-b border-[#DCD1C5] pb-6 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6">
+              <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.25em] text-[#9A8D80]">
+                Starting price
+              </p>
+
+              <p className="font-serif text-2xl text-[#29231F]">
+                {formatPrice(service.startingPrice)}
+              </p>
             </div>
 
-            {/* What's Included */}
-            <div className="mb-16">
-              <h2 className="mb-8 font-['Fraunces'] text-2xl font-light italic text-[#2C2825]">
-                What's included
+            <div className="border-b border-[#DCD1C5] py-6 sm:border-b-0 sm:border-r sm:px-6 sm:py-0">
+              <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.25em] text-[#9A8D80]">
+                Session duration
+              </p>
+
+              <p className="font-serif text-2xl text-[#29231F]">
+                {formatDuration(service.durationMinutes)}
+              </p>
+            </div>
+
+            <div className="pt-6 sm:pl-6 sm:pt-0">
+              <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.25em] text-[#9A8D80]">
+                Edited photos
+              </p>
+
+              <p className="font-serif text-2xl text-[#29231F]">
+                {service.estimatedPhotoCount ?? "Not specified"}
+              </p>
+            </div>
+          </div>
+
+          {/* What's Included */}
+          {includes.length > 0 && (
+            <div className="mb-20">
+              <p className="mb-4 font-sans text-xs uppercase tracking-[0.3em] text-[#A18B76]">
+                The experience
+              </p>
+
+              <h2 className="mb-8 font-serif text-3xl text-[#29231F] md:text-4xl">
+                What&apos;s included
               </h2>
 
-              <ul className="flex flex-col gap-4">
-                {service.includes.map((item, i) => (
-                  <li key={i} className="flex items-start gap-4">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDE3D6]">
-                      <svg
-                        width="10"
-                        height="8"
-                        viewBox="0 0 10 8"
-                        fill="none"
-                      >
-                        <path
-                          d="M1 4L3.5 6.5L9 1"
-                          stroke="#7B6B52"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+              <div className="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+                {includes.map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex items-start gap-4 border-b border-[#DCD1C5] pb-4"
+                  >
+                    <span className="font-serif text-lg text-[#A18B76]">
+                      0{index + 1}
                     </span>
 
-                    <span className="font-['Outfit'] text-base leading-relaxed text-[#4A4540]">
+                    <p className="font-sans text-sm font-light leading-7 text-[#625950]">
                       {item}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* FAQ */}
-            <div>
-              <h2 className="mb-8 font-['Fraunces'] text-2xl font-light italic text-[#2C2825]">
-                Questions & answers
-              </h2>
-
-              <div className="flex flex-col">
-                {service.faqs.map((faq, i) => (
-                  <div key={i} className="border-b border-[#DDD4C5]">
-                    <button
-                      className="flex w-full items-center justify-between gap-6 py-5 text-left"
-                      onClick={() =>
-                        setOpenFaq(openFaq === i ? null : i)
-                      }
-                    >
-                      <span className="font-['Outfit'] text-base font-medium text-[#2C2825]">
-                        {faq.q}
-                      </span>
-
-                      <span
-                        className={`shrink-0 text-xl leading-none text-[#9E9180] transition-transform duration-200 ${
-                          openFaq === i ? "rotate-45" : ""
-                        }`}
-                      >
-                        +
-                      </span>
-                    </button>
-
-                    {openFaq === i && (
-                      <p className="pb-5 font-['Outfit'] text-sm font-light leading-relaxed text-[#4A4540]">
-                        {faq.a}
-                      </p>
-                    )}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
+          )}
+
+          {/* FAQ */}
+          <div className="mb-16">
+            <p className="mb-4 font-sans text-xs uppercase tracking-[0.3em] text-[#A18B76]">
+              Need to know
+            </p>
+
+            <h2 className="mb-8 font-serif text-3xl text-[#29231F] md:text-4xl">
+              Frequently asked questions
+            </h2>
+
+            <div className="border-t border-[#DCD1C5]">
+              {faqs.map((faq, index) => (
+                <div key={index} className="border-b border-[#DCD1C5]">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left"
+                  >
+                    <span className="font-serif text-lg text-[#29231F]">
+                      {faq.q}
+                    </span>
+
+                    <span className="text-xl text-[#A18B76]">
+                      {openFaq === index ? "−" : "+"}
+                    </span>
+                  </button>
+
+                  {openFaq === index && (
+                    <p className="max-w-2xl pb-6 font-sans text-sm font-light leading-7 text-[#71675E]">
+                      {faq.a}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
+        </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-24 bg-[#EDE3D6] p-8">
-              <p className="mb-2 font-['Fraunces'] text-2xl font-light italic text-[#2C2825]">
-                Ready to book?
-              </p>
+        {/* Booking Sidebar */}
+        <aside>
+          <div className="sticky top-28 border border-[#DCD1C5] bg-[#F1E8DE] p-7 md:p-9">
+            <p className="mb-4 font-sans text-[10px] uppercase tracking-[0.3em] text-[#A18B76]">
+              Ready to create memories?
+            </p>
 
-              <p className="mb-6 font-['Outfit'] text-sm leading-relaxed text-[#9E9180]">
-                Secure your date and let's start planning something beautiful
-                together.
-              </p>
+            <h3 className="mb-5 font-serif text-3xl leading-tight text-[#29231F]">
+              Let&apos;s make something beautiful.
+            </h3>
 
-              {/* Booking Details */}
-              <div className="mb-6 border-y border-[#DDD4C5] py-5">
-                <div className="mb-3 flex justify-between">
-                  <span className="font-['Outfit'] text-sm text-[#9E9180]">
-                    Starting at
-                  </span>
+            <p className="mb-8 font-sans text-sm font-light leading-7 text-[#71675E]">
+              We&apos;d love to help you create photographs that you&apos;ll
+              treasure for years to come. Get in touch to secure your session.
+            </p>
 
-                  <span className="font-['Fraunces'] text-xl italic text-[#2C2825]">
-                    ${service.price.toLocaleString()}
-                  </span>
-                </div>
+            <div className="mb-8 border-y border-[#DCD1C5] py-5">
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <span className="font-sans text-xs text-[#71675E]">
+                  Starting from
+                </span>
 
-                <div className="flex justify-between">
-                  <span className="font-['Outfit'] text-sm text-[#9E9180]">
-                    Duration
-                  </span>
+                <span className="font-serif text-xl text-[#29231F]">
+                  {formatPrice(service.startingPrice)}
+                </span>
+              </div>
 
-                  <span className="font-['Outfit'] text-sm font-medium text-[#2C2825]">
-                    {service.duration}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-sans text-xs text-[#71675E]">
+                  Duration
+                </span>
+
+                <span className="font-sans text-xs text-[#29231F]">
+                  {formatDuration(service.durationMinutes)}
+                </span>
+              </div>
+            </div>
+
+            <Link
+              href={`/booking?service=${service.slug}`}
+              className="flex w-full items-center justify-center bg-[#29231F] px-6 py-4 font-sans text-[10px] uppercase tracking-[0.25em] text-white transition hover:bg-[#51463D]"
+            >
+              Book this session
+            </Link>
+
+            <p className="mt-6 text-center font-sans text-xs text-[#8A8178]">
+              Have questions?{" "}
+              <a
+                href="mailto:hello@alevaphoto.co"
+                className="text-[#29231F] underline underline-offset-4"
+              >
+                Contact us
+              </a>
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      {/* Related Services */}
+      {relatedServices.length > 0 && (
+        <section className="bg-[#EFE5DA] px-6 py-16 md:px-12 md:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="mb-4 font-sans text-xs uppercase tracking-[0.3em] text-[#A18B76]">
+                  Explore more
+                </p>
+
+                <h2 className="font-serif text-3xl text-[#29231F] md:text-4xl">
+                  Other experiences
+                </h2>
               </div>
 
               <Link
-                href={`/booking?service=${service.slug}`}
-                className="mb-3 block w-full bg-[#2C2825] px-4 py-4 text-center font-['Outfit'] text-xs font-medium uppercase tracking-widest text-[#F7F0E8] transition-all hover:opacity-80"
+                href="/services"
+                className="font-sans text-xs uppercase tracking-[0.2em] text-[#625950] underline underline-offset-4 transition hover:text-[#29231F]"
               >
-                Book This Session
+                View all services
               </Link>
-
-              <a
-                href="mailto:hello@alevaphoto.co"
-                className="block w-full border border-[#DDD4C5] px-4 py-4 text-center font-['Outfit'] text-xs font-medium uppercase tracking-widest text-[#2C2825] transition-all hover:opacity-70"
-              >
-                Ask a Question
-              </a>
             </div>
-          </div>
-        </div>
 
-        {/* Related Services */}
-        <div className="mt-24 border-t border-[#DDD4C5] pt-16">
-          <h2 className="mb-10 font-['Fraunces'] text-3xl font-light italic text-[#2C2825]">
-            Explore other services
-          </h2>
-
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-            {services
-              .filter((s) => s.slug !== service.slug)
-              .slice(0, 4)
-              .map((s) => (
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+              {relatedServices.map((item) => (
                 <Link
-                  key={s.slug}
-                  href={`/services/${s.slug}`}
+                  href={`/services/${item.slug}`}
+                  key={item.id}
                   className="group"
                 >
-                  <div className="img-hover-zoom mb-3 aspect-[3/4] overflow-hidden bg-[#DDD4C5]">
-                    <img
-                      src={s.image}
-                      alt={s.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                  <div className="mb-5 aspect-[4/5] overflow-hidden bg-[#DED2C5]">
+                    {item.coverImageUrl ? (
+                      <img
+                        src={item.coverImageUrl}
+                        alt={item.name}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center font-sans text-xs text-[#8A8178]">
+                        Image unavailable
+                      </div>
+                    )}
                   </div>
 
-                  <p className="font-['Fraunces'] text-base italic text-[#2C2825]">
-                    {s.name}
-                  </p>
+                  <h3 className="font-serif text-xl capitalize text-[#29231F]">
+                    {item.name}
+                  </h3>
 
-                  <p className="font-['Outfit'] text-xs text-[#9E9180]">
-                    {s.priceLabel}
+                  {item.tagline && (
+                    <p className="mt-2 font-sans text-sm font-light text-[#71675E]">
+                      {item.tagline}
+                    </p>
+                  )}
+
+                  <p className="mt-4 font-sans text-xs uppercase tracking-[0.15em] text-[#A18B76]">
+                    Explore service →
                   </p>
                 </Link>
               ))}
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      )}
+    </main>
   );
 };
 

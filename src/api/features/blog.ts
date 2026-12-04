@@ -1,54 +1,41 @@
-import {  apiPost, apiPatch, apiDelete } from  "@/api/requests/auth";
-import { useQuery } from "@tanstack/react-query";
 import { publicApiGet } from "../requests/public";
+import { useQuery } from "@tanstack/react-query";
 
-export type BlogStatus = "draft" | "published";
 
 export interface BlogPost {
   id: string;
   title: string;
   slug: string;
-  excerpt: string | null;
+  excerpt: string;
   content: string;
-  coverImageUrl: string | null;
-  status: BlogStatus;
+  coverImageUrl: string;
+  status: "published" | "draft";
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface CreateBlogPostPayload {
-  title: string;
-  slug: string;
-  excerpt?: string;
-  content: string;
-  coverImageUrl?: string;
-  status?: BlogStatus;
-}
-
-export interface UpdateBlogPostPayload {
-  title?: string;
-  slug?: string;
-  excerpt?: string;
-  content?: string;
-  coverImageUrl?: string;
-  status?: BlogStatus;
-}
 export const getBlogPosts = () => {
   return publicApiGet<BlogPost[]>("/api/blog");
 };
 
-export const getBlogPost = (id: string) => {
-  return publicApiGet<BlogPost>(`/api/blog/${id}`);
+export const getBlogPost = (slug: string) => {
+  return publicApiGet<BlogPost>(`/api/blog/${slug}`);
 };
 
 
 
-export function useGetBlog() {
-    return useQuery({
-      queryKey: ["gallery"],
-      queryFn: getBlogPosts,
-    });
-  }
-  
-  
+export const useBlogPosts = () => {
+  return useQuery({
+    queryKey: ["blog"],
+    queryFn: getBlogPosts,
+  });
+};
+
+export const useBlogPost = (slug: string) => {
+  return useQuery({
+    queryKey: ["blog", slug],
+    queryFn: () => getBlogPost(slug),
+    enabled: !!slug,
+  });
+};

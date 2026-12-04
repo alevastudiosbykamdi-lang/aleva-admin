@@ -1,4 +1,4 @@
-import { Product, ProductPriceResponse } from "@/types/Index";
+import { Product, ProductPriceResponse } from "@/src/types/Index";
 import { publicApiGet } from "../requests/public";
 import { useQuery } from "@tanstack/react-query";
 

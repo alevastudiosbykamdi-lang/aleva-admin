@@ -1,4 +1,4 @@
-import HomePage from "../src/views/home/Index"
+import HomePage from "../../src/views/home/Index"
 
 const page = () => {
   return <HomePage/>

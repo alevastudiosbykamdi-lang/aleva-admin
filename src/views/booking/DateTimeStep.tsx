@@ -1,10 +1,19 @@
-import { isAvailable, timeSlots } from "@/data/booking";
+
+import type {
+  StudioAvailabilitySlot,
+  UnavailableDate,
+} from "@/src/api/features/availability";
 
 type DateTimeStepProps = {
   days: (Date | null)[];
   monthName: string;
   selectedDate: Date | null;
   selectedTime: string | null;
+  slots: StudioAvailabilitySlot[];
+  unavailableDates: UnavailableDate[];
+  makeupDurationMinutes: number;
+  isLoading: boolean;
+  isError: boolean;
   onSelectDate: (date: Date) => void;
   onSelectTime: (time: string) => void;
   onPreviousMonth: () => void;
@@ -13,11 +22,39 @@ type DateTimeStepProps = {
   onContinue: () => void;
 };
 
+const formatDateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const formatDuration = (minutes: number) => {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+
+  if (hours && remainingMinutes) {
+    return `${hours} hour${hours > 1 ? "s" : ""} ${remainingMinutes} minutes`;
+  }
+
+  if (hours) {
+    return `${hours} hour${hours > 1 ? "s" : ""}`;
+  }
+
+  return `${minutes} minutes`;
+};
+
 const DateTimeStep = ({
   days,
   monthName,
   selectedDate,
   selectedTime,
+  slots,
+  unavailableDates,
+  makeupDurationMinutes,
+  isLoading,
+  isError,
   onSelectDate,
   onSelectTime,
   onPreviousMonth,
@@ -25,11 +62,59 @@ const DateTimeStep = ({
   onBack,
   onContinue,
 }: DateTimeStepProps) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const selectedDateKey = selectedDate
+    ? formatDateKey(selectedDate)
+    : null;
+
+  const selectedDateSlots = slots.filter(
+    (slot) => slot.date === selectedDateKey && slot.isAvailable,
+  );
+
+  const isDateAvailable = (date: Date) => {
+    const dateKey = formatDateKey(date);
+
+    const isPast = date < today;
+    const isBlocked = unavailableDates.some(
+      (item) => item.date === dateKey,
+    );
+    const hasAvailableSlots = slots.some(
+      (slot) => slot.date === dateKey && slot.isAvailable,
+    );
+
+    return !isPast && !isBlocked && hasAvailableSlots;
+  };
+
   return (
     <div className="anim-fade-up">
       <h2 className="mb-8 font-['Fraunces'] text-[26px] font-light italic text-[#2C2825]">
         Pick your date & time
       </h2>
+
+      {makeupDurationMinutes > 0 && (
+        <div className="mb-8 border-2 border-[#7B6B52] bg-[#EDE3D6] p-5">
+          <p className="mb-2 font-['Outfit'] text-xs font-bold uppercase tracking-[0.14em] text-[#7B6B52]">
+            Important: Makeup Scheduling
+          </p>
+
+          <h3 className="mb-3 font-['Fraunces'] text-2xl font-semibold text-[#2C2825]">
+            Your makeup time takes {formatDuration(makeupDurationMinutes)}.
+          </h3>
+
+          <p className="font-['Outfit'] text-sm leading-relaxed text-[#2C2825]">
+            Please choose your photoshoot start time with your makeup
+            preparation time in mind. Your makeup will be scheduled to
+            finish just before your photoshoot begins.
+          </p>
+
+          <p className="mt-3 font-['Outfit'] text-sm font-bold text-[#7B6B52]">
+            IMPORTANT: The time slots below are for your PHOTOSHOOT
+            start time, NOT your makeup start time.
+          </p>
+        </div>
+      )}
 
       <div className="mb-10 grid grid-cols-1 gap-10 md:grid-cols-2">
         {/* Calendar */}
@@ -71,7 +156,8 @@ const DateTimeStep = ({
                 return <div key={index} />;
               }
 
-              const available = isAvailable(day);
+              const available = !isLoading && !isError && isDateAvailable(day);
+
               const isSelected =
                 selectedDate?.toDateString() === day.toDateString();
 
@@ -94,9 +180,12 @@ const DateTimeStep = ({
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-4 font-['Outfit'] text-[10px] text-[#9E9180]">
-            <span>Greyed = unavailable</span>
-            <span>Sundays closed</span>
+          <div className="mt-4 font-['Outfit'] text-[10px] text-[#9E9180]">
+            {isLoading
+              ? "Loading availability..."
+              : isError
+                ? "Unable to load availability"
+                : "Greyed dates are unavailable"}
           </div>
         </div>
 
@@ -113,25 +202,51 @@ const DateTimeStep = ({
           </p>
 
           {selectedDate && (
-            <div className="grid grid-cols-2 gap-2">
-              {timeSlots.map((slot) => {
-                const isSelected = selectedTime === slot;
+            <>
+              {isLoading ? (
+                <p className="font-['Outfit'] text-sm text-[#9E9180]">
+                  Loading time slots...
+                </p>
+              ) : isError ? (
+                <p className="font-['Outfit'] text-sm text-red-600">
+                  Could not load available time slots. Please try again.
+                </p>
+              ) : selectedDateSlots.length > 0 ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {slots
+                    .filter((slot) => slot.date === selectedDateKey)
+                    .map((slot) => {
+                      const isSelected = selectedTime === slot.startTime;
 
-                return (
-                  <button
-                    key={slot}
-                    onClick={() => onSelectTime(slot)}
-                    className={`border px-3 py-3 font-['Outfit'] text-sm transition-all ${
-                      isSelected
-                        ? "border-[#2C2825] bg-[#2C2825] text-[#F7F0E8]"
-                        : "border-[#DDD4C5] bg-transparent text-[#2C2825] hover:bg-[#EDE3D6]"
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
+                      return (
+                        <button
+                          key={slot.startTime}
+                          disabled={!slot.isAvailable}
+                          onClick={() => onSelectTime(slot.startTime)}
+                          className={`border px-3 py-3 font-['Outfit'] text-sm transition-all ${
+                            isSelected
+                              ? "border-[#2C2825] bg-[#2C2825] text-[#F7F0E8]"
+                              : slot.isAvailable
+                                ? "border-[#DDD4C5] bg-transparent text-[#2C2825] hover:bg-[#EDE3D6]"
+                                : "cursor-not-allowed border-[#DDD4C5] text-[#9E9180] opacity-40"
+                          }`}
+                        >
+                          {slot.startTime}
+                          {!slot.isAvailable && (
+                            <span className="ml-1 text-[10px]">
+                              Full
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                </div>
+              ) : (
+                <p className="font-['Outfit'] text-sm text-[#9E9180]">
+                  No available time slots for this date.
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

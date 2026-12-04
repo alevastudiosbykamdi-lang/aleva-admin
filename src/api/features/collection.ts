@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { publicApiGet } from "../requests/public";
-import { Product } from "@/types/Index";
+import { Product } from "@/src/types/Index";
 
 export type CollectionStatus = "draft" | "published" | "archived";
 

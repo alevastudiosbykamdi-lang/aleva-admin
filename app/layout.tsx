@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Inter, Poller_One, Prata } from "next/font/google";
 import "./globals.css";
-import Navbar from "../src/components/navigation/Navbar";
-import Footer from "../src/components/navigation/Footer";
 import { QueryProvider } from "@/src/providers/query-provider";
+import { cn } from "@/lib/utils";
 
-const fraunces = Fraunces({
-  variable: "--font-serif",
+const prata = Prata({
+  variable: "--font-prata",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const outfit = Outfit({
-  variable: "--font-sans",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const pollerOne = Poller_One({
+  variable: "--font-poller-one",
+  weight: "400",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "My Website",
-  description: "My website",
+  title: "Aleva Studio",
+  description: "Aleva Studio — Photography and beauty experiences.",
 };
 
 export default function RootLayout({
@@ -26,13 +32,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${fraunces.variable} ${outfit.variable} antialiased`}>
-        <QueryProvider>
-          <Navbar />
-          {children}
-          <Footer />
-        </QueryProvider>
+    <html
+      lang="en"
+      className={cn(
+        inter.variable,
+        prata.variable,
+        pollerOne.variable,
+        "antialiased",
+      )}
+    >
+      <body className="min-h-screen font-sans antialiased">
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );
