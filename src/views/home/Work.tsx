@@ -4,11 +4,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import Container from "../../components/shared/Container";
 import { HeroProps } from "./Index";
+import useIsMobile from "@/utils/useIsMobile";
 
 const SelectedWork = ({ customizations }: HeroProps) => {
-  const moments = customizations?.find(
-    (item) => item.name === "Moments",
-  );
+  const moments = customizations?.find((item) => item.name === "Moments");
 
   const images = (moments?.options ?? [])
     .filter((item) => item.status === "active" && item.imageUrl)
@@ -21,10 +20,10 @@ const SelectedWork = ({ customizations }: HeroProps) => {
   if (images.length === 0) return null;
 
   const marqueeImages = [...images, ...images];
-
+  const isMobile = useIsMobile();
   return (
-    <section className="min-h-screen overflow-hidden bg-[#F7F0E8]/95">
-      <Container className="py-20 md:py-26">
+    <section className="lg:min-h-screen overflow-hidden bg-[#F7F0E8]/95">
+      <Container className="py-14 md:py-26">
         {/* Header */}
         <div className="mb-8 flex items-end justify-between md:mb-16">
           <div>
@@ -47,13 +46,12 @@ const SelectedWork = ({ customizations }: HeroProps) => {
           </Link>
         </div>
 
-        {/* Film Strip Marquee */}
-       <div className="flex flex-col gap-0 overflow-hidden">
+        <div className="flex flex-col gap-0 overflow-hidden">
           <img
-            src="/film.jpg"
+            src={isMobile ? "/film.png" : "/film.jpg"}
             alt=""
             aria-hidden="true"
-            className="block h-3 w-full object-fill md:h-3.5"
+            className="block h-3 w-full object-cover md:h-3.5 md:object-fill"
           />
 
           <div className="overflow-hidden">
@@ -84,17 +82,16 @@ const SelectedWork = ({ customizations }: HeroProps) => {
           </div>
 
           <img
-            src="/film.jpg"
+            src={isMobile ? "/film.png" : "/film.jpg"}
             alt=""
             aria-hidden="true"
-            className="block h-10 w-full object-fill md:h-3.5"
+            className="block h-3 w-full object-cover md:h-3.5 md:object-fill"
           />
         </div>
       </Container>
-       
 
-        {/* Footer */}
-        {/* <div className="mt-10 flex items-center justify-between">
+      {/* Footer */}
+      {/* <div className="mt-10 flex items-center justify-between">
           <p className="font-sans text-[0.6rem] uppercase tracking-[0.2em] text-[#7B6B52]">
             A collection of moments
           </p>

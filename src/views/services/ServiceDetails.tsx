@@ -67,7 +67,7 @@ const ServiceDetail = ({ slug }: ServiceDetailProps) => {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#F7F0E8]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F0E8]">
         <p className="font-sans text-sm text-[#8A8178]">Loading service...</p>
       </div>
     );

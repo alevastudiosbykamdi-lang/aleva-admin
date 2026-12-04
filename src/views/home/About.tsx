@@ -22,8 +22,8 @@ const About = ({ customizations }: HeroProps) => {
         {/* Image */}
         <motion.div
           className="relative"
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{
             duration: 0.9,
@@ -55,8 +55,8 @@ const About = ({ customizations }: HeroProps) => {
         {/* Content */}
         <motion.div
           className="md:pl-8"
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{
             duration: 0.9,
@@ -72,12 +72,12 @@ const About = ({ customizations }: HeroProps) => {
             {aboutContent?.name ?? ""}
           </h2>
 
-       <div
-  className="mb-6 font-sans text-base font-light leading-[1.8] text-[#4A4540]"
-  dangerouslySetInnerHTML={{
-    __html: aboutContent?.description ?? "",
-  }}
-/>
+          <div
+            className="mb-6 font-sans text-base font-light leading-[1.8] text-[#4A4540]"
+            dangerouslySetInnerHTML={{
+              __html: aboutContent?.description ?? "",
+            }}
+          />
 
           <Link
             href="/about"

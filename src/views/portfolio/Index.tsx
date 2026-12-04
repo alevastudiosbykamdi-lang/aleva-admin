@@ -43,7 +43,7 @@ const PortfolioPage = () => {
           Portfolio
         </p>
 
-        <h1 className="text-7xl! font-serif  italic font-normal leading-none text-[#2C2825] md:text-7xl lg:text-8xl">
+        <h1 className="text-4xl! lg:text-7xl! font-serif  italic font-normal leading-none text-[#2C2825] md:text-7xl lg:text-8xl">
           A glimpse into
           <br />
           the work

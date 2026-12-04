@@ -528,12 +528,12 @@ const LoginModal = ({
         {view === "email" && (
           <>
             <DialogHeader>
-              <DialogTitle className="font-(--font-prata) text-3xl text-black">
-                Welcome back
+              <DialogTitle className="font-sans text-2xl text-black">
+                You're almost there!
               </DialogTitle>
 
               <DialogDescription className="mt-2 text-sm leading-6 text-gray-500">
-                Enter your email and we'll send you a login code.
+               Please, Enter your email and we'll send you a login/signup code.
               </DialogDescription>
             </DialogHeader>
 

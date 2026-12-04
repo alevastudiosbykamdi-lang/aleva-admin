@@ -108,7 +108,7 @@ const Hero = ({ customizations }: HeroProps) => {
             Inspirations
           </p>
 
-          <h1 className="max-w-[700px] text-7xl  font-serif capitalize leading-[0.9] text-white">
+          <h1 className="max-w-[700px] text-5xl  md:text-7xl  font-serif capitalize leading-[0.9] text-white">
             {slide.category}
           </h1>
 
@@ -119,9 +119,9 @@ const Hero = ({ customizations }: HeroProps) => {
 
        <Link
   href="/services"
-  className="group mt-8 inline-flex items-center gap-5 border border-white/50 px-6 py-4 font-sans text-[0.65rem] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#2C2825]"
+  className="group mt-4 lg:mt-8 inline-flex items-center gap-5 border border-white/50 px-3 lg:px-6 py-2 lg:py-4 font-sans text-[10px] md:text-sm font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#2C2825]"
 >
-  <span>Explore our services</span>
+  <span> our services</span>
   <span className="transition-transform duration-300 group-hover:translate-x-2">
     →
   </span>
@@ -131,7 +131,7 @@ const Hero = ({ customizations }: HeroProps) => {
 
       {/* Category Navigation (carousel only) */}
       {isCarousel && (
-       <div className="absolute bottom-10 right-6 z-30 flex flex-col items-end gap-5 md:right-12 lg:right-20">
+       <div className="absolute mt-4 bottom-10 right-6 z-30 flex flex-col items-end gap-5 md:right-12 lg:right-20">
           <div className="flex flex-col gap-2">
             {slides.map((item, index) => (
               <button
