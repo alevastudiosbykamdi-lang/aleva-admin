@@ -47,12 +47,12 @@ const SelectedWork = ({ customizations }: HeroProps) => {
         </div>
 
         <div className="flex flex-col gap-0 overflow-hidden">
-          <img
+          {/* <img
             src={isMobile ? "/film.png" : "/film.jpg"}
             alt=""
             aria-hidden="true"
             className="block h-3 w-full object-cover md:h-3.5 md:object-fill"
-          />
+          /> */}
 
           <div className="overflow-hidden">
             <motion.div
@@ -81,12 +81,12 @@ const SelectedWork = ({ customizations }: HeroProps) => {
             </motion.div>
           </div>
 
-          <img
+          {/* <img
             src={isMobile ? "/film.png" : "/film.jpg"}
             alt=""
             aria-hidden="true"
             className="block h-3 w-full object-cover md:h-3.5 md:object-fill"
-          />
+          /> */}
         </div>
       </Container>
 
