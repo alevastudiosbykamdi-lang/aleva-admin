@@ -65,7 +65,7 @@ const StepIndicator = ({ current, hasMood }: StepIndicatorProps) => {
         {stepLabels.map((label, index) => (
           <span
             key={label}
-            className={`font-['Outfit'] text-[8px] lg:text-[10px] uppercase tracking-widest ${
+            className={`font-['Outfit'] hidden md:block text-[8px] lg:text-[10px] uppercase tracking-widest ${
               index === current
                 ? "font-semibold text-[#2C2825]"
                 : "font-normal text-[#9E9180]"

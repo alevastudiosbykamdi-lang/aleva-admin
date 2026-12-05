@@ -177,7 +177,7 @@ export default function TransferPaymentPage() {
       clearStudioBooking();
 
       toast.success("Receipt submitted successfully.");
-      router.push("/payment/success");
+      router.push("/success");
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -383,7 +383,7 @@ export default function TransferPaymentPage() {
                           className="text-[#806C52]"
                         />
                         <p className="mt-3 max-w-[85%] break-all text-center font-sans text-sm text-[#292622]">
-                          {receipt.name}
+                          {receipt.name.slice(0,10)}
                         </p>
                       </div>
                     )}
@@ -395,7 +395,7 @@ export default function TransferPaymentPage() {
                           className="shrink-0 text-[#806C52]"
                         />
                         <span className="truncate font-sans text-xs text-[#71675C]">
-                          {receipt.name}
+                          {receipt.name.slice(0,10)}
                         </span>
                       </div>
                       <button

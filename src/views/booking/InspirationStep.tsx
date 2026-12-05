@@ -2,7 +2,7 @@ import { StudioService } from "@/src/api/features/services";
 import Image from "next/image";
 
 type InspirationStepProps = {
-  selectedInspo: string[];
+  selectedMoods: string[];
   service: StudioService;
   onToggle: (id: string) => void;
   onBack: () => void;
@@ -10,7 +10,7 @@ type InspirationStepProps = {
 };
 
 const InspirationStep = ({
-  selectedInspo,
+  selectedMoods,
   onToggle,
   onBack,
   onContinue,
@@ -29,7 +29,7 @@ const InspirationStep = ({
 
       <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
         {service?.moods.map((mood) => {
-          const isSelected = selectedInspo.includes(mood.id);
+          const isSelected = selectedMoods.includes(mood.id);
 
           return (
             <button

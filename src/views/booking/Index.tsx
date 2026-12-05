@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -61,7 +60,7 @@ const Booking = () => {
   const { data: makeupServices = [] } = useMakeupServices();
 
   const [step, setStep] = useState(0);
-  const [selectedInspo, setSelectedInspo] = useState<string[]>([]);
+  const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
   const [selectedMakeup, setSelectedMakeup] = useState<string[]>([]);
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -102,6 +101,12 @@ const Booking = () => {
   const hasMoods = !!service?.moods.length;
   const maxStep = hasMoods ? 5 : 4;
 
+  useEffect(() => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+}, [step]);
   const makeupDurationMinutes = makeupServices
     .filter((item) => selectedMakeup.includes(item.id))
     .reduce((total, item) => total + (item.durationMinutes ?? 0), 0);
@@ -130,7 +135,7 @@ const Booking = () => {
       serviceSlug: activeServiceSlug,
       bookingId,
       step,
-      selectedInspo,
+      selectedMoods,
       selectedMakeup,
       selectedDate: selectedDate ? formatDateKey(selectedDate) : null,
       selectedTime,
@@ -142,7 +147,7 @@ const Booking = () => {
     showOngoingPrompt,
     bookingId,
     step,
-    selectedInspo,
+    selectedMoods,
     selectedMakeup,
     selectedDate,
     selectedTime,
@@ -164,7 +169,7 @@ const Booking = () => {
     clearStudioBooking();
 
     setBookingId(null);
-    setSelectedInspo([]);
+    setSelectedMoods([]);
     setSelectedMakeup([]);
     setSelectedDate(null);
     setSelectedTime(null);
@@ -199,7 +204,7 @@ const Booking = () => {
       : null;
 
     setBookingId(saved.bookingId);
-    setSelectedInspo(saved.selectedInspo ?? []);
+    setSelectedMoods(saved.selectedMoods ?? saved.selectedMakeup ?? []);
     setSelectedMakeup(saved.selectedMakeup ?? []);
     setSelectedDate(restoredDate);
     setSelectedTime(saved.selectedTime);
@@ -220,8 +225,8 @@ const Booking = () => {
     );
   };
 
-  const toggleInspo = (id: string) => {
-    setSelectedInspo((previous) =>
+  const toggleMood = (id: string) => {
+    setSelectedMoods((previous) =>
       previous.includes(id)
         ? previous.filter((item) => item !== id)
         : [...previous, id],
@@ -260,7 +265,8 @@ const Booking = () => {
 
       const payload = {
         serviceId: service.id,
-        inspirationIds: selectedInspo,
+        inspirationIds: [],
+        moodIds: selectedMoods,
         makeupServiceIds: selectedMakeup,
         bookingDate: formatDateKey(selectedDate),
         bookedStartTime: selectedTime,
@@ -282,7 +288,7 @@ const Booking = () => {
         serviceSlug: service.slug,
         bookingId: booking.id,
         step,
-        selectedInspo,
+        selectedMoods,
         selectedMakeup,
         selectedDate: formatDateKey(selectedDate),
         selectedTime,
@@ -364,6 +370,7 @@ const Booking = () => {
       </div>
     );
   }
+
   if (isError || !service) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F0E8] px-6 text-center">
@@ -384,7 +391,6 @@ const Booking = () => {
       </div>
     );
   }
-
 
   return (
     <div className="min-h-screen bg-[#F7F0E8]">
@@ -410,8 +416,8 @@ const Booking = () => {
 
         {hasMoods && step === 1 && (
           <InspirationStep
-            selectedInspo={selectedInspo}
-            onToggle={toggleInspo}
+            selectedMoods={selectedMoods}
+            onToggle={toggleMood}
             onBack={() => updateStep(0)}
             onContinue={() => updateStep(2)}
             service={service}
@@ -469,7 +475,7 @@ const Booking = () => {
             makeupServices={makeupServices}
             selectedDate={selectedDate}
             selectedTime={selectedTime}
-            selectedInspo={selectedInspo}
+            selectedMoods={selectedMoods}
             selectedMakeup={selectedMakeup}
             details={details}
             onBack={() => updateStep(hasMoods ? 4 : 3)}

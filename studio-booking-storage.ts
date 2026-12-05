@@ -1,4 +1,3 @@
-
 import type { BookingDetails } from "@/data/booking";
 
 const STORAGE_KEY = "studio-booking";
@@ -7,12 +6,20 @@ export interface StudioBookingState {
   serviceSlug: string;
   bookingId?: string | null;
   step: number;
-  selectedInspo: string[];
+  selectedMoods: string[];
   selectedMakeup: string[];
   selectedDate: string | null;
   selectedTime: string | null;
   details: BookingDetails;
 }
+
+type LegacyStudioBookingState = Omit<
+  StudioBookingState,
+  "selectedMoods"
+> & {
+  selectedMoods?: string[];
+  selectedInspo?: string[];
+};
 
 export const saveStudioBooking = (data: StudioBookingState) => {
   try {
@@ -28,7 +35,12 @@ export const getStudioBooking = (): StudioBookingState | null => {
 
     if (!stored) return null;
 
-    return JSON.parse(stored) as StudioBookingState;
+    const data = JSON.parse(stored) as LegacyStudioBookingState;
+
+    return {
+      ...data,
+      selectedMoods: data.selectedMoods ?? data.selectedInspo ?? [],
+    };
   } catch {
     localStorage.removeItem(STORAGE_KEY);
     return null;
