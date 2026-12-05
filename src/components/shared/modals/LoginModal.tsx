@@ -529,7 +529,7 @@ const LoginModal = ({
           <>
             <DialogHeader>
               <DialogTitle className="font-sans text-2xl text-black">
-                You're almost there!
+                Login / Signup
               </DialogTitle>
 
               <DialogDescription className="mt-2 text-sm leading-6 text-gray-500">
